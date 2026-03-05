@@ -1,0 +1,29 @@
+name: Build and Push Docker Image to Huawei Cloud SWR
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Login to Huawei Cloud SWR
+        run: |
+          echo "${{ secrets.SWR_PASSWORD }}" | docker login "${{ secrets.SWR_REGISTRY }}" \
+            -u "${{ secrets.SWR_USERNAME }}" --password-stdin
+
+      - name: Build Docker image
+        run: |
+          IMAGE="${{ secrets.SWR_REGISTRY }}/${{ secrets.SWR_NAMESPACE }}/${{ secrets.IMAGE_NAME }}:latest"
+          docker build -t "$IMAGE" .
+
+      - name: Push Docker image
+        run: |
+          IMAGE="${{ secrets.SWR_REGISTRY }}/${{ secrets.SWR_NAMESPACE }}/${{ secrets.IMAGE_NAME }}:latest"
+          docker push "$IMAGE"
